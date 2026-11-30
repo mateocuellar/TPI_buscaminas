@@ -12,9 +12,14 @@ using namespace sf;
 enum TextoPersonaje { NOMBRE, HABILIDAD, PASIVA, DESCRIPCION, CANT_TEXTOS };
 enum TexturasPersonaje { FOTO, IDLE, ANIMDANIO, ANIMHABILIDAD, HUD, CANT_TEXTURAS };
 enum ColoresPersonaje { colorHabilidad, colorPasiva, CANT_COLORES };
-
+enum class TipoPersonaje {
+    DESACTIVADOR,
+    ESTABILIZADOR,
+    CARTOGRAFA
+};
 class Character {
 protected:
+    TipoPersonaje tipo;
     string nombre;
     int vidas;
 
@@ -44,7 +49,8 @@ public:
 
     virtual void procesarImpactoMina(int tipoMina) = 0;
     virtual void habilidad() = 0;
-
+    TipoPersonaje getTipo() const;
+    virtual bool escanearRuta(const Map& mapa, int col, int fila) const { return false; }
     void recibirDanio();
     bool cargarTexturasPersonajes();
     Color getColor(ColoresPersonaje color) const;
@@ -72,7 +78,7 @@ class Cartografa : public Character {
 public:
     Cartografa();
     void procesarImpactoMina(int tipoMina) override;
-    bool escanearRuta(const Map& mapa, int col, int fila) const;
+    bool escanearRuta(const Map& mapa, int col, int fila) const override;
     void habilidad() override;
     ~Cartografa();
 };

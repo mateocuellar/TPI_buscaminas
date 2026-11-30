@@ -34,7 +34,6 @@ Juego::Juego() : mapa(21, 11) {
 }
 
 Juego::~Juego() {
-
     delete personaje;
 }
 
@@ -85,7 +84,7 @@ bool Juego::inicializarTablero(RenderWindow& window) {
 
     fondo.emplace(texturaFondo);
     Vector2u tamFondo = texturaFondo.getSize();
-    fondo->setScale(Vector2f(static_cast<float>(tamVentana.x) / tamFondo.x, static_cast<float>(tamVentana.y) / tamFondo.y));
+    fondo->setScale(Vector2f(tamVentana.x / float(tamFondo.x), tamVentana.y / float(tamFondo.y)));
 
     textoTimer.emplace(font, "TIEMPO: 0:0", 30);
     textoTimer->setPosition(Vector2f(750, tamVentana.y - 185));
@@ -100,7 +99,6 @@ bool Juego::inicializarTablero(RenderWindow& window) {
     textoPuntajeHud.emplace(font, "PUNTAJE: 0", 30);
     textoPuntajeHud->setPosition(Vector2f(750.f, tamVentana.y - 97.f));
     textoPuntajeHud->setFillColor(Color(90, 90, 90, 170));
-
 
     textoGameOver.emplace(font, "GAME OVER", 80);
     textoGameOver->setFillColor(Color::Red);
@@ -153,7 +151,7 @@ bool Juego::inicializarTablero(RenderWindow& window) {
     textoNumero.emplace(fontNum, "", 36);
 
     tiempoLimite = 300.f;
-    if (dynamic_cast<Estabilizador*>(personaje) != nullptr) {
+    if (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR) {
         tiempoLimite *= 0.75f;
     }
 
@@ -265,7 +263,7 @@ void Juego::destapar(int col, int fila) {
             }
         }
         else if (cas.tipoMina == HIELO) {
-            if (dynamic_cast<Estabilizador*>(personaje) == nullptr) {
+            if (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR) {
                 tiempoCongelado = 10.f;
             }
         }
@@ -297,14 +295,15 @@ void Juego::destapar(int col, int fila) {
         if (mapa.todasSegurasReveladas()) {
             gano = true;
             tiempoFinal = tiempoAcumulado;
-            puntajeActual += 100 + static_cast<int>(max(0.f, tiempoLimite - tiempoAcumulado));
-            GestorArchivos::actualizarRanking(0, nombreJugador, puntajeActual, static_cast<int>(tiempoFinal), nivelActual);
+            puntajeActual += 100 + max(0.f, tiempoLimite - tiempoAcumulado);
+            GestorArchivos::actualizarRanking(0, nombreJugador, puntajeActual, tiempoFinal, nivelActual);
         }
     }
 }
 
 void Juego::ejecutarHabilidadTactica() {
-    if (dynamic_cast<Desactivador*>(personaje) != nullptr) {
+    switch (personaje->getTipo()){
+    case TipoPersonaje::DESACTIVADOR:{
         bool desactivoUna = false;
         for (int dc = -2; dc <= 2; dc++) {
             for (int df = -2; df <= 2; df++) {
@@ -318,8 +317,9 @@ void Juego::ejecutarHabilidadTactica() {
                 }
             }
         }
+        break;
     }
-    else if (dynamic_cast<Estabilizador*>(personaje) != nullptr) {
+    case TipoPersonaje::ESTABILIZADOR:{
         for (int dc = -2; dc <= 2; dc++) {
             for (int df = -2; df <= 2; df++) {
                 int c = cursorCol + dc, f = cursorFila + df;
@@ -329,8 +329,9 @@ void Juego::ejecutarHabilidadTactica() {
                 }
             }
         }
+        break;
     }
-    else if (dynamic_cast<Cartografa*>(personaje) != nullptr) {
+    case TipoPersonaje::CARTOGRAFA:{
         for (int dc = -1; dc <= 1; dc++) {
             for (int df = -1; df <= 1; df++) {
                 int c = cursorCol + dc, f = cursorFila + df;
@@ -346,6 +347,8 @@ void Juego::ejecutarHabilidadTactica() {
                 }
             }
         }
+        break;
+        }
     }
 }
 
@@ -359,9 +362,9 @@ void Juego::iniciarPartida(RenderWindow& window, const string& usuario) {
 }
 
 void Juego::gameLoop(RenderWindow& window) {
-    bool esDesactivador  = (dynamic_cast<Desactivador*>(personaje) != nullptr);
-    bool esEstabilizador = (dynamic_cast<Estabilizador*>(personaje) != nullptr);
-    Cartografa* cartografaPtr = dynamic_cast<Cartografa*>(personaje);
+    bool esDesactivador = (personaje->getTipo() == TipoPersonaje::DESACTIVADOR);
+    bool esEstabilizador = (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR);
+    bool esCartografa = (personaje->getTipo() == TipoPersonaje::CARTOGRAFA);
     while (window.isOpen()) {
         while (const optional event = window.pollEvent()) {
             if (event->is<Event::Closed>())
@@ -404,13 +407,13 @@ void Juego::gameLoop(RenderWindow& window) {
                             personaje->recargarHabilidad();
                             personaje->setArmadura(personaje->getArmadura() + 1);
                         }
-                        if (cartografaPtr != nullptr) {
+                        if (esCartografa) {
                             turnosRecargaTess++;
                             if (turnosRecargaTess >= 5) {
                                 turnosRecargaTess = 0;
                                 personaje->recargarHabilidad();
                             }
-                            if (cartografaPtr->escanearRuta(mapa, cursorCol, cursorFila)) {
+                        if (personaje->escanearRuta(mapa, cursorCol, cursorFila)) {
                                 textoPasiva->setString("ALERTA: CADENA CERCA");
                                 textoPasiva->setFillColor(Color(255, 100, 100));
                             }
@@ -489,7 +492,7 @@ void Juego::gameLoop(RenderWindow& window) {
             }
 
             tiempoAcumulado += dt * mult;
-            int restante = max(0, static_cast<int>(tiempoLimite - tiempoAcumulado));
+            int restante = max(0.0f, tiempoLimite - tiempoAcumulado);
             int minutos = restante / 60;
             int segundos = restante % 60;
             if(segundos<10){
@@ -536,11 +539,6 @@ void Juego::gameLoop(RenderWindow& window) {
         textoCantidadBombas->setString("CANTIDAD DE BOMBAS: " + to_string(mapa.contarBombasRestantes(cantBombas)));
         textoPuntajeHud->setString("PUNTAJE: " + to_string(puntajeActual));
 
-        int nivelColor = min(5, puntajeActual / 100);
-        uint8_t brillo = static_cast<uint8_t>(90 + nivelColor * 33);
-        uint8_t opacidad = static_cast<uint8_t>(170 + nivelColor * 17);
-        textoPuntajeHud->setFillColor(Color(brillo, brillo, brillo, opacidad));
-
         window.clear(Color(24, 33, 43));
         window.draw(*fondo);
         window.draw(*hud);
@@ -585,7 +583,7 @@ void Juego::gameLoop(RenderWindow& window) {
                         textoNumero->setOutlineThickness(2.2f);
                     }
                     else if (estaRadiado) {
-                        uint8_t pulso = static_cast<uint8_t>(120 + 135 * sin(tiempoAcumulado * 7.f));
+                        int pulso = 120 + 135 * (sin(tiempoAcumulado * 7.f) + 1.f) / 2.f;
                         textoNumero->setOutlineColor(Color(40, pulso, 40));
                         textoNumero->setOutlineThickness(2.2f);
                     }
@@ -673,7 +671,7 @@ void Juego::gameLoop(RenderWindow& window) {
             int anchoFrame = altoFrame;
             int totalFrames = tamTexturaExplosion.x / anchoFrame;
 
-            int frameExp = static_cast<int>(explosiones[i].reloj.getElapsedTime().asSeconds() / 0.10f);
+            int frameExp = explosiones[i].reloj.getElapsedTime().asSeconds() / 0.10f;
 
             if (frameExp >= totalFrames) {
                 explosiones.erase(explosiones.begin() + i);

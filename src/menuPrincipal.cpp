@@ -1,6 +1,9 @@
 #include "MenuPrincipal.h"
 #include <ranking.h>
 #include <creditos.h>
+#include <cstdlib>
+#include <ctime>
+
 using namespace std;
 using namespace sf;
 
@@ -42,49 +45,36 @@ bool menuPrincipal::cargarRecursos() {
     }
     return true;
 }
-
+float aleatorio(float minimo, float maximo) {
+    return minimo + (rand() / (float)RAND_MAX) * (maximo - minimo);
+}
 void menuPrincipal::crearParticulas(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
-    random_device rd;
-    mt19937 gen(rd());
-
-    uniform_real_distribution<float> posX(0.f, static_cast<float>(tamVentana.x));
-    uniform_real_distribution<float> posY(0.f, static_cast<float>(tamVentana.y));
-
-    uniform_real_distribution<float> velX(20.f, 80.f);
-    uniform_real_distribution<float> velY(10.f, 40.f);
-
-    uniform_real_distribution<float> rotacion(-90.f, 90.f);
-
-    uniform_real_distribution<float> escalaHoja(0.15f, 0.35f);
-    uniform_real_distribution<float> escalaPolvo(0.05f, 0.12f);
 
     particulas.clear();
 
     for (int i = 0; i < 25; i++) {
         Particula p(i % 2 == 0 ? texturaHoja : texturaPolvo);
         Vector2u tamTextura = texturaHoja.getSize();
-        p.sprite.setOrigin(Vector2f(tamTextura.x / 2.f,tamTextura.y / 2.f));
-        float escala = escalaHoja(gen);
-        p.sprite.setScale(Vector2f(escala*3, escala*3));
-        p.sprite.setPosition(Vector2f(posX(gen),posY(gen)));
-        p.velocidad = Vector2f(velX(gen),velY(gen));
-        p.velRotacion = rotacion(gen);
+        p.sprite.setOrigin(Vector2f(tamTextura.x / 2.f, tamTextura.y / 2.f));
+        float escala = aleatorio(0.15f, 0.35f);
+        p.sprite.setScale(Vector2f(escala * 3, escala * 3));
+        p.sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), aleatorio(0.f, (float)tamVentana.y)));
+        p.velocidad = Vector2f(aleatorio(20.f, 80.f), aleatorio(10.f, 40.f));
+        p.velRotacion = aleatorio(-90.f, 90.f);
         particulas.push_back(p);
     }
 
     brillo.emplace(texturaBrillo);
     Vector2u tamBrillo = texturaBrillo.getSize();
-    brillo->setOrigin(Vector2f(tamBrillo.x / 2.f,tamBrillo.y / 2.f));
+    brillo->setOrigin(Vector2f(tamBrillo.x / 2.f, tamBrillo.y / 2.f));
     brillo->setPosition(Vector2f(tamVentana.x - 198, 385));
     brillo->setScale(Vector2f(0.7f, 0.7f));
 }
 
 void menuPrincipal::actualizarParticulas(float dt, RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
-    static random_device rd;
-    static mt19937 gen(rd());
-    uniform_real_distribution<float> nuevaX(0.f, static_cast<float>(tamVentana.x));
+
     for (size_t i = 0; i < particulas.size(); i++) {
         particulas[i].sprite.move(particulas[i].velocidad * dt);
         particulas[i].sprite.rotate(degrees(particulas[i].velRotacion * dt));
@@ -93,7 +83,7 @@ void menuPrincipal::actualizarParticulas(float dt, RenderWindow& window) {
             particulas[i].sprite.setPosition(Vector2f(-50.f, pos.y));
         }
         if (pos.y > tamVentana.y + 50.f) {
-            particulas[i].sprite.setPosition(Vector2f(nuevaX(gen), -50.f));
+            particulas[i].sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), -50.f));
         }
     }
     brillo->rotate(degrees(10.f * dt));
@@ -114,8 +104,8 @@ void menuPrincipal::inicializarComponentes(RenderWindow& window) {
     fondo.emplace(texturaFondo);
     Vector2u tamFondo = texturaFondo.getSize();
     fondo->setScale(Vector2f(
-        static_cast<float>(tamVentana.x) / static_cast<float>(tamFondo.x),
-        static_cast<float>(tamVentana.y) / static_cast<float>(tamFondo.y)
+        tamVentana.x / float(tamFondo.x),
+        tamVentana.y / float(tamFondo.y)
     ));
     fondo->setPosition(Vector2f(0,0));
     titulo.emplace(font, "MINESWEEPER:", 96);

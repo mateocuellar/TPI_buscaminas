@@ -30,6 +30,26 @@ bool Character::cargarTexturasPersonajes() {
     }
     return true;
 }
+TipoPersonaje Character::getTipo() const {
+        return tipo;
+}
+
+bool Cartografa::escanearRuta(const Map& mapa, int col, int fila) const {
+    for (int dc = -1; dc <= 1; dc++) {
+        for (int df = -1; df <= 1; df++) {
+            int c = col + dc;
+            int f = fila + df;
+            if (c >= 0 && c < mapa.columnas && f >= 0 && f < mapa.filas) {
+                int tm = mapa.tablero[c][f].tipoMina;
+                if (tm == FUEGO || tm == HIELO || tm == RADIACION) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
 
 void Desactivador::procesarImpactoMina(int tipoMina) {
     if (tipoMina == FUEGO) {
@@ -56,23 +76,6 @@ void Cartografa::procesarImpactoMina(int tipoMina) {
         recibirDanio();
     }
 }
-
-bool Cartografa::escanearRuta(const Map& mapa, int col, int fila) const {
-    for (int dc = -1; dc <= 1; dc++) {
-        for (int df = -1; df <= 1; df++) {
-            int c = col + dc;
-            int f = fila + df;
-            if (c >= 0 && c < mapa.columnas && f >= 0 && f < mapa.filas) {
-                int tm = mapa.tablero[c][f].tipoMina;
-                if (tm == FUEGO || tm == HIELO || tm == RADIACION) {
-                    return true;
-                }
-            }
-        }
-    }
-    return false;
-}
-
 
 Character::~Character() {
 }
@@ -121,6 +124,7 @@ Desactivador::Desactivador() : Character(
     "img/texturaPersonajes/casper_null_habilidad_sheet.png",
     "img/texturaPersonajes/casper_null_hud.png"},
     {Color(225, 85, 40), Color(220, 175, 60)}) {
+    tipo = TipoPersonaje::DESACTIVADOR;
 }
 
 void Desactivador::habilidad() {
@@ -149,6 +153,7 @@ Estabilizador::Estabilizador() :Character(
     "img/texturaPersonajes/dunbar_yunque_hud.png"},
 
     {Color(215, 130, 45), Color(110, 195, 235)}) {
+    tipo = TipoPersonaje::ESTABILIZADOR;
 }
 
 void Estabilizador::habilidad() {
@@ -175,6 +180,7 @@ Cartografa::Cartografa() : Character(
     "img/texturaPersonajes/tess_knot_habilidad_sheet.png",
     "img/texturaPersonajes/tess_knot_hud.png"},
     {Color(50, 185, 175), Color(80, 200, 110)}) {
+    tipo = TipoPersonaje::CARTOGRAFA;
 }
 
 void Cartografa::habilidad() {
@@ -208,8 +214,8 @@ Character* seleccionPersonaje(RenderWindow& window) {
     Sprite fondo(texturaFondo);
     Vector2u tamFondo = texturaFondo.getSize();
     fondo.setScale(Vector2f(
-        static_cast<float>(tamVentana.x) / static_cast<float>(tamFondo.x),
-        static_cast<float>(tamVentana.y) / static_cast<float>(tamFondo.y)
+        tamVentana.x / (float)tamFondo.x,
+        tamVentana.y / (float)tamFondo.y
     ));
     fondo.setPosition(Vector2f(0,0));
     vector<Character*> personajes = {

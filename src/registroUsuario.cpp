@@ -1,6 +1,7 @@
 #include "registroUsuario.h"
 #include "menuPrincipal.h"
 #include <cstring>
+#include <cstdio>
 #include <iostream>
 
 using namespace std;
@@ -281,51 +282,50 @@ bool registroUsuario::mostrarRegistro(RenderWindow& window) {
         window.draw(textoAlerta);
         window.display();
     }
+    return false;
 }
 
 bool registroUsuario::guardarUsuarioNuevo(const std::string& user, const std::string& pass) {
     if (user.empty() || pass.empty() || user.size() >= 20 || pass.size() >= 20) return false;
 
-    std::ifstream archivoLectura("Usuarios.dat", std::ios::binary);
-    if (archivoLectura.is_open()) {
-        RegistroUsuarioBinario registroLector;
-        while (archivoLectura.read(reinterpret_cast<char*>(&registroLector), sizeof(RegistroUsuarioBinario))) {
-            if (std::string(registroLector.nombre) == user) {
-                archivoLectura.close();
+    FILE* p = fopen("Usuarios.dat", "rb");
+    if (p != nullptr) {
+        RegistroUsuarioBinario reg;
+        while (fread(&reg, sizeof(RegistroUsuarioBinario), 1, p) == 1) {
+            if (strcmp(reg.nombre, user.c_str()) == 0) {
+                fclose(p);
                 return false;
             }
         }
-        archivoLectura.close();
+        fclose(p);
     }
 
     RegistroUsuarioBinario nuevoUsuario;
-    std::memset(&nuevoUsuario, 0, sizeof(RegistroUsuarioBinario));
-    std::strncpy(nuevoUsuario.nombre, user.c_str(), 19);
-    std::strncpy(nuevoUsuario.password, pass.c_str(), 19);
+    memset(&nuevoUsuario, 0, sizeof(RegistroUsuarioBinario));
+    strncpy(nuevoUsuario.nombre, user.c_str(), 19);
+    strncpy(nuevoUsuario.password, pass.c_str(), 19);
 
-    std::ofstream archivoEscritura("Usuarios.dat", std::ios::binary | std::ios::app);
-    if (archivoEscritura.is_open()) {
-        archivoEscritura.write(reinterpret_cast<const char*>(&nuevoUsuario), sizeof(RegistroUsuarioBinario));
-        archivoEscritura.close();
-        return true;
-    }
+    p = fopen("Usuarios.dat", "ab");
+    if (p == nullptr) return false;
 
-    return false;
+    fwrite(&nuevoUsuario, sizeof(RegistroUsuarioBinario), 1, p);
+    fclose(p);
+    return true;
 }
 
 
 bool registroUsuario::verificarCredenciales(const std::string& user, const std::string& pass) {
-    std::ifstream archivo("Usuarios.dat", std::ios::binary);
-    if (!archivo.is_open()) return false;
+    FILE* p = fopen("Usuarios.dat", "rb");
+    if (p == nullptr) return false;
 
-    RegistroUsuarioBinario registroLector;
-    while (archivo.read(reinterpret_cast<char*>(&registroLector), sizeof(RegistroUsuarioBinario))) {
-        if (std::string(registroLector.nombre) == user && std::string(registroLector.password) == pass) {
-            archivo.close();
+    RegistroUsuarioBinario reg;
+    while (fread(&reg, sizeof(RegistroUsuarioBinario), 1, p) == 1) {
+        if (strcmp(reg.nombre, user.c_str()) == 0 && strcmp(reg.password, pass.c_str()) == 0) {
+            fclose(p);
             return true;
         }
     }
-    archivo.close();
+
+    fclose(p);
     return false;
 }
-

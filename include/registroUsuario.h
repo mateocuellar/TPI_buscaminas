@@ -2,12 +2,9 @@
 #define REGISTROUSUARIO_H
 
 #include <SFML/Graphics.hpp>
-#include <iostream>
 #include <string>
 #include <optional>
-#include <vector>
-#include <fstream>
-
+#include <cstdio>
 
 struct RegistroUsuarioBinario {
     char nombre[20];
