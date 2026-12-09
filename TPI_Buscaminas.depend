@@ -1,11 +1,9 @@
 # depslib dependency file v1.0
-1796250222 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\main.cpp
+1795020992 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\main.cpp
 	<windows.h>
 	<SFML/Graphics.hpp>
 	"menuPrincipal.h"
 	<clocale>
-	<cstdlib>
-	<ctime>
 
 1793072901 d:\ssd\users\rodri\escritorio\programacion ii new\trabajo-programacion-buscaminas\sfml\include\sfml\graphics.hpp
 	<SFML/Graphics/BlendMode.hpp>
@@ -544,7 +542,7 @@
 	<string_view>
 	<cstdint>
 
-1795087121 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\menuprincipal.h
+1795022061 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\menuprincipal.h
 	<SFML/Graphics.hpp>
 	<iostream>
 	<optional>
@@ -562,11 +560,13 @@
 	<optional>
 	<cmath>
 
-1796250222 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\registrousuario.h
+1794966709 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\registrousuario.h
 	<SFML/Graphics.hpp>
+	<iostream>
 	<string>
 	<optional>
-	<cstdio>
+	<vector>
+	<fstream>
 
 1794968312 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\partida.cpp
 	"Partida.h"
@@ -587,23 +587,18 @@
 	<SFML/Graphics.hpp>
 	<vector>
 
-1796250222 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\menuprincipal.cpp
+1795039159 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\menuprincipal.cpp
 	"MenuPrincipal.h"
 	<ranking.h>
-	<creditos.h>
-	<cstdlib>
-	<ctime>
 
 1794889800 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\ranking.h
 	<SFML/Graphics.hpp>
 	<vector>
 	<string>
 
-1796250222 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\registrousuario.cpp
+1794966860 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\registrousuario.cpp
 	"registroUsuario.h"
-	"menuPrincipal.h"
 	<cstring>
-	<cstdio>
 	<iostream>
 
 1794966078 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\ranking.cpp
@@ -1150,7 +1145,71 @@
 	<string_view>
 	<cstdint>
 
-1795055462 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\juego.h
+1795039445 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\juego.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<random>
+	<string>
+	<vector>
+	<optional>
+	<cmath>
+	"Map.h"
+	"seleccionPersonaje.h"
+	"GestorArchivos.h"
+
+1795039590 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\gestorarchivos.cpp
+	"GestorArchivos.h"
+	<fstream>
+	<cstring>
+
+1795039590 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\gestorarchivos.h
+	<string>
+	"registroUsuario.h"
+	"ranking.h"
+
+1795030423 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\map.cpp
+	"Map.h"
+
+1795030519 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\map.h
+	<vector>
+	<random>
+	<algorithm>
+	<numeric>
+	<cmath>
+
+1795039199 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\juego.cpp
+	"Juego.h"
+	"menuPrincipal.h"
+	"GestorArchivos.h"
+
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\gestorarchivos.cpp
+	"GestorArchivos.h"
+	<fstream>
+	<cstring>
+
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\gestorarchivos.h
+	<string>
+	"registroUsuario.h"
+	"ranking.h"
+
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\registrousuario.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<string>
+	<optional>
+	<vector>
+	<fstream>
+
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\ranking.h
+	<SFML/Graphics.hpp>
+	<vector>
+	<string>
+
+1795052987 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\juego.cpp
+	"Juego.h"
+	"menuPrincipal.h"
+
+1795052650 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\juego.h
 	<SFML/Graphics.hpp>
 	<iostream>
 	<random>
@@ -1162,52 +1221,177 @@
 	"Character.h"
 	"GestorArchivos.h"
 
-1795040053 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\gestorarchivos.cpp
-	"GestorArchivos.h"
-	<fstream>
-	<cstring>
-
-1795040100 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\gestorarchivos.h
-	<string>
-	"registroUsuario.h"
-	"ranking.h"
-
-1795030423 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\map.cpp
-	"Map.h"
-
-1795095157 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\map.h
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\map.h
 	<vector>
 	<random>
 	<algorithm>
 	<numeric>
 	<cmath>
 
-1796250222 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\juego.cpp
-	"Juego.h"
-	"menuPrincipal.h"
-
-1796250222 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\character.h
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\seleccionpersonaje.h
 	<SFML/Graphics.hpp>
 	<iostream>
 	<vector>
 	"Map.h"
 
-1796250222 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\character.cpp
+1795048803 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\menuprincipal.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<optional>
+	"Juego.h"
+	"registroUsuario.h"
+
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\main.cpp
+	<windows.h>
+	<SFML/Graphics.hpp>
+	"menuPrincipal.h"
+	<clocale>
+
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\map.cpp
+	"Map.h"
+
+1795048803 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\menuprincipal.cpp
+	"MenuPrincipal.h"
+	<ranking.h>
+
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\ranking.cpp
+	"ranking.h"
+	<fstream>
+	<algorithm>
+	<cstring>
+	<iostream>
+
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\registrousuario.cpp
+	"registroUsuario.h"
+	<cstring>
+	<iostream>
+
+1795045052 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\seleccionpersonaje.cpp
+	"seleccionPersonaje.h"
+	"menuPrincipal.h"
+	"Juego.h"
+	<SFML/Graphics.hpp>
+	<vector>
+
+1795046876 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\include\character.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<vector>
+	"Map.h"
+
+1795046876 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\tpi_buscaminas-main\src\character.cpp
 	"character.h"
 	"menuPrincipal.h"
 	"Juego.h"
 	<SFML/Graphics.hpp>
 	<vector>
 
-1795087121 source:d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\src\creditos.cpp
+1795045051 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\gestorarchivos.cpp
+	"GestorArchivos.h"
+	<fstream>
+	<cstring>
+
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\gestorarchivos.h
+	<string>
+	"registroUsuario.h"
+	"ranking.h"
+
+1795728643 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\registrousuario.h
+	<SFML/Graphics.hpp>
+	<string>
+	<optional>
+	<cstdio>
+
+1795045051 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\ranking.h
+	<SFML/Graphics.hpp>
+	<vector>
+	<string>
+
+1795990477 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\main.cpp
+	<windows.h>
+	<SFML/Graphics.hpp>
+	"menuPrincipal.h"
+	<clocale>
+	<cstdlib>
+	<ctime>
+
+1795079374 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\menuprincipal.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<optional>
+	"Juego.h"
+	"registroUsuario.h"
+
+1796842296 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\juego.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<random>
+	<string>
+	<vector>
+	<optional>
+	<cmath>
+	"Map.h"
+	"Character.h"
+	"GestorArchivos.h"
+
+1796842611 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\map.h
+	<vector>
+	<random>
+	<algorithm>
+	<numeric>
+	<cmath>
+
+1795562999 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\character.h
+	<SFML/Graphics.hpp>
+	<iostream>
+	<vector>
+	"Map.h"
+
+1796842611 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\map.cpp
+	"Map.h"
+
+1795728643 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\menuprincipal.cpp
+	"MenuPrincipal.h"
+	<ranking.h>
+	<creditos.h>
+	<cstdlib>
+	<ctime>
+
+1795081799 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\ranking.cpp
+	"ranking.h"
+	<fstream>
+	<algorithm>
+	<cstring>
+	<iostream>
+
+1795728643 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\registrousuario.cpp
+	"registroUsuario.h"
+	"menuPrincipal.h"
+	<cstring>
+	<cstdio>
+	<iostream>
+
+1795706630 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\character.cpp
+	"character.h"
+	"menuPrincipal.h"
+	"Juego.h"
+	<SFML/Graphics.hpp>
+	<vector>
+
+1796842698 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\juego.cpp
+	"Juego.h"
+	"menuPrincipal.h"
+	<cstdlib>
+
+1795082559 c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\include\creditos.h
+	<SFML/Graphics.hpp>
+	<vector>
+	<string>
+
+1795083746 source:c:\users\mateo\onedrive\escritorio\uni\programacion ii\tpi_buscaminas-main\src\creditos.cpp
 	"creditos.h"
 	"menuPrincipal.h"
 	<fstream>
 	<cstring>
 	<iostream>
-
-1795087121 d:\ssd\users\rodri\escritorio\programacion ii new\tpi_buscaminas\include\creditos.h
-	<SFML/Graphics.hpp>
-	<vector>
-	<string>
 

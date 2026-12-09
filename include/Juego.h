@@ -28,7 +28,6 @@ private:
     Map mapa;
     Character* personaje;
 
-    mt19937 gen;
     Clock relojAnim;
     Clock relojDanio;
     Clock relojDelta;

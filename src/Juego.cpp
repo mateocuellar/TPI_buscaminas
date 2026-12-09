@@ -1,14 +1,11 @@
 #include "Juego.h"
 #include "menuPrincipal.h"
+#include <cstdlib>
 
 using namespace std;
 using namespace sf;
 
 Juego::Juego() : mapa(21, 11) {
-
-    random_device rd;
-    gen.seed(rd());
-
     puntajeActual = 0;
     nivelActual = 1;
     personaje = nullptr;
@@ -145,8 +142,7 @@ bool Juego::inicializarTablero(RenderWindow& window) {
         }
     }
 
-    uniform_int_distribution<int> distBomb(22, 32);
-    cantBombas = distBomb(gen);
+    cantBombas = 22 + rand() % 11;
     textoCantidadBombas->setString("CANTIDAD DE BOMBAS: " + to_string(cantBombas));
     textoNumero.emplace(fontNum, "", 36);
 
@@ -471,7 +467,7 @@ void Juego::gameLoop(RenderWindow& window) {
                             window.setMouseCursorVisible(false);
                             reloj.restart();
                             relojDelta.restart();
-                            mapa.generarProcedural(cursorCol, cursorFila, cantBombas, gen);
+                            mapa.generarProcedural(cursorCol, cursorFila, cantBombas);
                             sincronizarSpritesBombas();
                             destapar(cursorCol, cursorFila);
                             break;
