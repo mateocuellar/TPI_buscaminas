@@ -17,9 +17,9 @@
 					<Add directory="include" />
 				</Compiler>
 				<Linker>
-					<Add library="sfml-graphics" />
-					<Add library="sfml-window" />
-					<Add library="sfml-system" />
+					<Add library="sfml-graphics-d" />
+					<Add library="sfml-window-d" />
+					<Add library="sfml-system-d" />
 					<Add directory="D:/SSD/Users/rodri/Escritorio/Programacion II NEW/trabajo-programacion-buscaminas/SFML/lib" />
 				</Linker>
 			</Target>
@@ -34,6 +34,9 @@
 				</Compiler>
 				<Linker>
 					<Add option="-s" />
+					<Add library="sfml-graphics" />
+					<Add library="sfml-window" />
+					<Add library="sfml-system" />
 				</Linker>
 			</Target>
 		</Build>
