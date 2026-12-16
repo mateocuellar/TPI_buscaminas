@@ -1,8 +1,7 @@
 #include "ranking.h"
-#include <fstream>
-#include <algorithm>
 #include <cstring>
 #include <iostream>
+#include <cstdio>
 
 using namespace std;
 using namespace sf;
@@ -15,54 +14,79 @@ bool ranking::cargarRecursos() {
 }
 
 void ranking::leerYProcesarRanking() {
-    listaPuntajes.clear();
-    ifstream archivo("Ranking.dat", std::ios::binary);
-    if (!archivo.is_open()) return;
-    vector<RegistroRankingBinario> todosLosRegistros;
-    RegistroRankingBinario aux;
-    while (archivo.read(reinterpret_cast<char*>(&aux), sizeof(RegistroRankingBinario))) {
-        todosLosRegistros.push_back(aux);
-    }
-    archivo.close();
-    vector<RegistroRankingBinario> filtrados;
-    for (const auto& reg : todosLosRegistros) {
+    cantPuntajes = 0;
+
+    FILE* p = fopen("Ranking.dat", "rb");
+    if (p == nullptr) return;
+
+    RegistroRankingBinario filtrados[100];
+    int totalFiltrados = 0;
+
+    RegistroRankingBinario reg;
+    while (fread(&reg, sizeof(RegistroRankingBinario), 1, p) == 1) {
         bool encontrado = false;
-        for (auto& f : filtrados) {
-            if (string(f.nombreUsuario) == string(reg.nombreUsuario)) {
+
+        for (int i = 0; i < totalFiltrados; i++) {
+            if (strcmp(filtrados[i].nombreUsuario, reg.nombreUsuario) == 0) {
                 encontrado = true;
-                if (reg.puntaje > f.puntaje || (reg.puntaje == f.puntaje && reg.tiempoSegundos < f.tiempoSegundos)) {
-                    f = reg;
+                if (reg.puntaje > filtrados[i].puntaje ||
+                   (reg.puntaje == filtrados[i].puntaje && reg.tiempoSegundos < filtrados[i].tiempoSegundos)) {
+                    filtrados[i] = reg;
                 }
                 break;
             }
         }
-        if (!encontrado) {
-            filtrados.push_back(reg);
+
+        if (!encontrado && totalFiltrados < 100) {
+            filtrados[totalFiltrados] = reg;
+            totalFiltrados++;
         }
     }
-    sort(filtrados.begin(), filtrados.end(), [](const RegistroRankingBinario& a, const RegistroRankingBinario& b) {
-        if (a.puntaje != b.puntaje) return a.puntaje > b.puntaje;
-        return a.tiempoSegundos < b.tiempoSegundos;
-    });
-    for (size_t i = 0; i < filtrados.size() && i < 5; i++) {
-        listaPuntajes.push_back(filtrados[i]);
+    fclose(p);
+
+    for (int i = 0; i < totalFiltrados - 1; i++) {
+        for (int j = 0; j < totalFiltrados - 1 - i; j++) {
+            bool debeIntercambiar = false;
+
+            if (filtrados[j].puntaje < filtrados[j + 1].puntaje) {
+                debeIntercambiar = true;
+            } else if (filtrados[j].puntaje == filtrados[j + 1].puntaje &&
+                       filtrados[j].tiempoSegundos > filtrados[j + 1].tiempoSegundos) {
+                debeIntercambiar = true;
+            }
+
+            if (debeIntercambiar) {
+                RegistroRankingBinario aux = filtrados[j];
+                filtrados[j] = filtrados[j + 1];
+                filtrados[j + 1] = aux;
+            }
+        }
+    }
+
+    for (int i = 0; i < totalFiltrados && i < 5; i++) {
+        listaPuntajes[cantPuntajes] = filtrados[i];
+        cantPuntajes++;
     }
 }
+
 
 void ranking::inicializarComponentes(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
     float centroX = tamVentana.x / 2.f;
+
     textoTitulo.setString("TOP 5 HISTÓRICO - JUGADORES");
     textoTitulo.setCharacterSize(56);
     textoTitulo.setFillColor(Color::White);
     textoTitulo.setOutlineColor(Color::Black);
     textoTitulo.setOutlineThickness(3.f);
     textoTitulo.setPosition(Vector2f((tamVentana.x - textoTitulo.getGlobalBounds().size.x) / 2.f, 95.f));
+
     float anchoTabla = 1100.f;
     float inicioTablaX = centroX - (anchoTabla / 2.f);
     float inicioTablaY = 230.f;
     float altoFila = 68.f;
     float colPos[] = { 120.f, 540.f, 820.f, 1100.f };
+
     textoCabecera.setString("POS");
     textoCabecera.setCharacterSize(26);
     textoCabecera.setFillColor(Color(255, 107, 53));
@@ -70,32 +94,38 @@ void ranking::inicializarComponentes(RenderWindow& window) {
         inicioTablaX + (colPos[0] - textoCabecera.getGlobalBounds().size.x) / 2.f,
         inicioTablaY + (altoFila - textoCabecera.getGlobalBounds().size.y) / 2.f - textoCabecera.getGlobalBounds().position.y
     ));
-    Text capUsuario(font, "JUGADOR", 26);
-    capUsuario.setFillColor(Color(255, 107, 53));
-    capUsuario.setPosition(Vector2f(
-        inicioTablaX + colPos[0] + ((colPos[1] - colPos[0]) - capUsuario.getGlobalBounds().size.x) / 2.f,
+
+    cantFilasRanking = 0;
+
+    filasRanking[cantFilasRanking].emplace(font, "JUGADOR", 26);
+    filasRanking[cantFilasRanking]->setFillColor(Color(255, 107, 53));
+    filasRanking[cantFilasRanking]->setPosition(Vector2f(
+        inicioTablaX + colPos[0] + ((colPos[1] - colPos[0]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
         textoCabecera.getPosition().y
     ));
-    Text capTiempo(font, "TIEMPO", 26);
-    capTiempo.setFillColor(Color(255, 107, 53));
-    capTiempo.setPosition(Vector2f(
-        inicioTablaX + colPos[1] + ((colPos[2] - colPos[1]) - capTiempo.getGlobalBounds().size.x) / 2.f,
+    cantFilasRanking++;
+
+    filasRanking[cantFilasRanking].emplace(font, "TIEMPO", 26);
+    filasRanking[cantFilasRanking]->setFillColor(Color(255, 107, 53));
+    filasRanking[cantFilasRanking]->setPosition(Vector2f(
+        inicioTablaX + colPos[1] + ((colPos[2] - colPos[1]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
         textoCabecera.getPosition().y
     ));
-    Text capPuntaje(font, "PUNTAJE", 26);
-    capPuntaje.setFillColor(Color(255, 107, 53));
-    capPuntaje.setPosition(Vector2f(
-        inicioTablaX + colPos[2] + ((colPos[3] - colPos[2]) - capPuntaje.getGlobalBounds().size.x) / 2.f,
+    cantFilasRanking++;
+
+    filasRanking[cantFilasRanking].emplace(font, "PUNTAJE", 26);
+    filasRanking[cantFilasRanking]->setFillColor(Color(255, 107, 53));
+    filasRanking[cantFilasRanking]->setPosition(Vector2f(
+        inicioTablaX + colPos[2] + ((colPos[3] - colPos[2]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
         textoCabecera.getPosition().y
     ));
-    filasRanking.clear();
-    filasRanking.push_back(capUsuario);
-    filasRanking.push_back(capTiempo);
-    filasRanking.push_back(capPuntaje);
-    const size_t totalFilasMostrar = 5;
-    for (size_t i = 0; i < totalFilasMostrar; i++) {
+    cantFilasRanking++;
+
+    const int totalFilasMostrar = 5;
+    for (int i = 0; i < totalFilasMostrar; i++) {
         float filaY = inicioTablaY + ((i + 1) * altoFila);
-        bool hayDatos = (i < listaPuntajes.size());
+        bool hayDatos = (i < cantPuntajes);
+
         Color colorFila = Color(220, 225, 230);
         if (hayDatos) {
             if (i == 0) colorFila = Color(255, 215, 0);
@@ -104,66 +134,78 @@ void ranking::inicializarComponentes(RenderWindow& window) {
         } else {
             colorFila = Color(130, 140, 150);
         }
+
         string strPos = "#" + to_string(i + 1);
         string strUser = hayDatos ? string(listaPuntajes[i].nombreUsuario) : "---";
         string strTiempo = hayDatos ? (to_string(listaPuntajes[i].tiempoSegundos) + "s") : "---";
         string strPuntos = hayDatos ? to_string(listaPuntajes[i].puntaje) : "---";
-        Text txtPos(font, strPos, 24);
-        txtPos.setFillColor(colorFila);
-        txtPos.setPosition(Vector2f(
-            inicioTablaX + (colPos[0] - txtPos.getGlobalBounds().size.x) / 2.f,
-            filaY + (altoFila - txtPos.getGlobalBounds().size.y) / 2.f - txtPos.getGlobalBounds().position.y
+
+        filasRanking[cantFilasRanking].emplace(font, strPos, 24);
+        filasRanking[cantFilasRanking]->setFillColor(colorFila);
+        filasRanking[cantFilasRanking]->setPosition(Vector2f(
+            inicioTablaX + (colPos[0] - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
+            filaY + (altoFila - filasRanking[cantFilasRanking]->getGlobalBounds().size.y) / 2.f - filasRanking[cantFilasRanking]->getGlobalBounds().position.y
         ));
-        filasRanking.push_back(txtPos);
-        Text txtUser(font, strUser, 24);
-        txtUser.setFillColor(colorFila);
-        txtUser.setPosition(Vector2f(
-            inicioTablaX + colPos[0] + ((colPos[1] - colPos[0]) - txtUser.getGlobalBounds().size.x) / 2.f,
-            filaY + (altoFila - txtUser.getGlobalBounds().size.y) / 2.f - txtUser.getGlobalBounds().position.y
+        cantFilasRanking++;
+
+        filasRanking[cantFilasRanking].emplace(font, strUser, 24);
+        filasRanking[cantFilasRanking]->setFillColor(colorFila);
+        filasRanking[cantFilasRanking]->setPosition(Vector2f(
+            inicioTablaX + colPos[0] + ((colPos[1] - colPos[0]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
+            filaY + (altoFila - filasRanking[cantFilasRanking]->getGlobalBounds().size.y) / 2.f - filasRanking[cantFilasRanking]->getGlobalBounds().position.y
         ));
-        filasRanking.push_back(txtUser);
-        Text txtTiempo(font, strTiempo, 24);
-        txtTiempo.setFillColor(colorFila);
-        txtTiempo.setPosition(Vector2f(
-            inicioTablaX + colPos[1] + ((colPos[2] - colPos[1]) - txtTiempo.getGlobalBounds().size.x) / 2.f,
-            filaY + (altoFila - txtTiempo.getGlobalBounds().size.y) / 2.f - txtTiempo.getGlobalBounds().position.y
+        cantFilasRanking++;
+
+        filasRanking[cantFilasRanking].emplace(font, strTiempo, 24);
+        filasRanking[cantFilasRanking]->setFillColor(colorFila);
+        filasRanking[cantFilasRanking]->setPosition(Vector2f(
+            inicioTablaX + colPos[1] + ((colPos[2] - colPos[1]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
+            filaY + (altoFila - filasRanking[cantFilasRanking]->getGlobalBounds().size.y) / 2.f - filasRanking[cantFilasRanking]->getGlobalBounds().position.y
         ));
-        filasRanking.push_back(txtTiempo);
-        Text txtPuntos(font, strPuntos, 24);
-        txtPuntos.setFillColor(colorFila);
-        txtPuntos.setPosition(Vector2f(
-            inicioTablaX + colPos[2] + ((colPos[3] - colPos[2]) - txtPuntos.getGlobalBounds().size.x) / 2.f,
-            filaY + (altoFila - txtPuntos.getGlobalBounds().size.y) / 2.f - txtPuntos.getGlobalBounds().position.y
+        cantFilasRanking++;
+
+        filasRanking[cantFilasRanking].emplace(font, strPuntos, 24);
+        filasRanking[cantFilasRanking]->setFillColor(colorFila);
+        filasRanking[cantFilasRanking]->setPosition(Vector2f(
+            inicioTablaX + colPos[2] + ((colPos[3] - colPos[2]) - filasRanking[cantFilasRanking]->getGlobalBounds().size.x) / 2.f,
+            filaY + (altoFila - filasRanking[cantFilasRanking]->getGlobalBounds().size.y) / 2.f - filasRanking[cantFilasRanking]->getGlobalBounds().position.y
         ));
-        filasRanking.push_back(txtPuntos);
+        cantFilasRanking++;
     }
-    lineasContenedor.clear();
+
+    cantLineas = 0;
     float altoTotalTabla = altoFila * (totalFilasMostrar + 1);
-    sf::RectangleShape fondoTabla(Vector2f(anchoTabla, altoTotalTabla));
-    fondoTabla.setPosition(Vector2f(inicioTablaX, inicioTablaY));
-    fondoTabla.setFillColor(Color(15, 22, 30, 220));
-    fondoTabla.setOutlineColor(Color(255, 107, 53, 200));
-    fondoTabla.setOutlineThickness(3.f);
-    lineasContenedor.push_back(fondoTabla);
-    sf::RectangleShape fondoCabecera(Vector2f(anchoTabla, altoFila));
-    fondoCabecera.setPosition(Vector2f(inicioTablaX, inicioTablaY));
-    fondoCabecera.setFillColor(Color(255, 107, 53, 35));
-    lineasContenedor.push_back(fondoCabecera);
-    for (size_t i = 1; i <= totalFilasMostrar; i++) {
-        sf::RectangleShape lineah(Vector2f(anchoTabla, 1.f));
-        lineah.setPosition(Vector2f(inicioTablaX, inicioTablaY + (i * altoFila)));
-        lineah.setFillColor(Color(255, 255, 255, 45));
-        lineasContenedor.push_back(lineah);
+
+    lineasContenedor[cantLineas].setSize(Vector2f(anchoTabla, altoTotalTabla));
+    lineasContenedor[cantLineas].setPosition(Vector2f(inicioTablaX, inicioTablaY));
+    lineasContenedor[cantLineas].setFillColor(Color(15, 22, 30, 220));
+    lineasContenedor[cantLineas].setOutlineColor(Color(255, 107, 53, 200));
+    lineasContenedor[cantLineas].setOutlineThickness(3.f);
+    cantLineas++;
+
+    lineasContenedor[cantLineas].setSize(Vector2f(anchoTabla, altoFila));
+    lineasContenedor[cantLineas].setPosition(Vector2f(inicioTablaX, inicioTablaY));
+    lineasContenedor[cantLineas].setFillColor(Color(255, 107, 53, 35));
+    cantLineas++;
+
+    for (int i = 1; i <= totalFilasMostrar; i++) {
+        lineasContenedor[cantLineas].setSize(Vector2f(anchoTabla, 1.f));
+        lineasContenedor[cantLineas].setPosition(Vector2f(inicioTablaX, inicioTablaY + (i * altoFila)));
+        lineasContenedor[cantLineas].setFillColor(Color(255, 255, 255, 45));
+        cantLineas++;
     }
+
     for (int i = 0; i < 3; i++) {
-        sf::RectangleShape lineav(Vector2f(1.f, altoTotalTabla));
-        lineav.setPosition(Vector2f(inicioTablaX + colPos[i], inicioTablaY));
-        lineav.setFillColor(Color(255, 255, 255, 45));
-        lineasContenedor.push_back(lineav);
+        lineasContenedor[cantLineas].setSize(Vector2f(1.f, altoTotalTabla));
+        lineasContenedor[cantLineas].setPosition(Vector2f(inicioTablaX + colPos[i], inicioTablaY));
+        lineasContenedor[cantLineas].setFillColor(Color(255, 255, 255, 45));
+        cantLineas++;
     }
+
     btnVolver.setSize(Vector2f(280.f, 60.f));
     btnVolver.setPosition(Vector2f(centroX - 140.f, inicioTablaY + altoTotalTabla + 75.f));
     btnVolver.setFillColor(Color(255, 107, 53));
+
     etiquetaVolver.setString("Volver");
     etiquetaVolver.setCharacterSize(28);
     etiquetaVolver.setFillColor(Color::White);
@@ -186,7 +228,7 @@ void ranking::mostrar(RenderWindow& window) {
         sprFondo.emplace(texFondo);
         Vector2u tamV = Vector2u(window.getView().getSize());
         Vector2u tamF = texFondo.getSize();
-        sprFondo->setScale({static_cast<float>(tamV.x) / tamF.x, static_cast<float>(tamV.y) / tamF.y});
+        sprFondo->setScale(Vector2f((float)tamV.x / tamF.x, (float)tamV.y / tamF.y));
     }
     Color colorBtn(255, 107, 53);
     Color colorHover(210, 75, 30);
@@ -222,13 +264,13 @@ void ranking::mostrar(RenderWindow& window) {
             window.draw(*sprFondo);
             window.draw(capaOscura);
         }
-        for (const auto& linea : lineasContenedor) {
-            window.draw(linea);
+        for (int i = 0; i < cantLineas; i++) {
+            window.draw(lineasContenedor[i]);
         }
         window.draw(textoTitulo);
         window.draw(textoCabecera);
-        for (const auto& fila : filasRanking) {
-            window.draw(fila);
+        for (int i = 0; i < cantFilasRanking; i++) {
+            window.draw(*filasRanking[i]);
         }
         window.draw(btnVolver);
         window.draw(etiquetaVolver);
@@ -239,18 +281,20 @@ void ranking::mostrar(RenderWindow& window) {
 bool ranking::registrarPuntaje(int idUser, const string& nombreUser, int puntos, int segundos, int lvl) {
     RegistroRankingBinario nuevoRegistro;
     memset(&nuevoRegistro, 0, sizeof(RegistroRankingBinario));
+
     nuevoRegistro.idUsuario = idUser;
     strncpy(nuevoRegistro.nombreUsuario, nombreUser.c_str(), 19);
     nuevoRegistro.puntaje = puntos;
     nuevoRegistro.tiempoSegundos = segundos;
     nuevoRegistro.nivel = lvl;
-    ofstream archivo("Ranking.dat", std::ios::binary | std::ios::app);
-    if (archivo.is_open()) {
-        archivo.write(reinterpret_cast<const char*>(&nuevoRegistro), sizeof(RegistroRankingBinario));
-        archivo.close();
-        return true;
-    }
-    return false;
+
+    FILE* p = fopen("Ranking.dat", "ab");
+    if (p == nullptr) return false;
+
+    fwrite(&nuevoRegistro, sizeof(RegistroRankingBinario), 1, p);
+    fclose(p);
+    return true;
 }
+
 
 

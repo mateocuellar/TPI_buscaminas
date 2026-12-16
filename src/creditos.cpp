@@ -1,8 +1,5 @@
 #include "creditos.h"
 #include "menuPrincipal.h"
-#include <fstream>
-#include <cstring>
-#include <iostream>
 
 using namespace std;
 using namespace sf;
@@ -21,6 +18,7 @@ bool creditos::cargarRecursos() {
 const Texture& creditos::getTextura(){
     return *texturaLogo;
 }
+
 void creditos::inicializarComponentes(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
     textoTitulo.emplace(font, "CREDITOS",50);
@@ -75,7 +73,7 @@ void creditos::mostrar(RenderWindow& window) {
         sprFondo.emplace(texFondo);
         Vector2u tamV = Vector2u(window.getView().getSize());
         Vector2u tamF = texFondo.getSize();
-        sprFondo->setScale({static_cast<float>(tamV.x) / tamF.x, static_cast<float>(tamV.y) / tamF.y});
+        sprFondo->setScale(Vector2f((float) tamV.x / tamF.x, (float) tamV.y / tamF.y));
     }
     Color colorBtn(255, 107, 53);
     Color colorHover(210, 75, 30);

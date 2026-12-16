@@ -6,6 +6,9 @@
 #include <optional>
 #include <cstdio>
 
+using namespace std;
+using namespace sf;
+
 struct RegistroUsuarioBinario {
     char nombre[20];
     char password[20];
@@ -13,42 +16,42 @@ struct RegistroUsuarioBinario {
 
 class registroUsuario {
 private:
-    sf::Font font;
+    Font font;
 
-    std::optional<sf::RectangleShape> cajaTextoUsuario;
-    std::optional<sf::RectangleShape> cajaTextoPassword;
-    std::optional<sf::RectangleShape> cajaTextoConfirmPassword;
-    std::optional<sf::RectangleShape> btnAceptar;
-    std::optional<sf::RectangleShape> btnVolver;
+    optional<RectangleShape> cajaTextoUsuario;
+    optional<RectangleShape> cajaTextoPassword;
+    optional<RectangleShape> cajaTextoConfirmPassword;
+    optional<RectangleShape> btnAceptar;
+    optional<RectangleShape> btnVolver;
 
-    std::optional<sf::Text> textoTitulo;
-    std::optional<sf::Text> textoUsuario;
-    std::optional<sf::Text> textoPassword;
-    std::optional<sf::Text> textoConfirmPassword;
-    std::optional<sf::Text> textoContenidoUsuario;
-    std::optional<sf::Text> textoContenidoPassword;
-    std::optional<sf::Text> textoContenidoConfirmPassword;
-    std::optional<sf::Text> etiquetaAceptar;
-    std::optional<sf::Text> etiquetaVolver;
+    optional<Text> textoTitulo;
+    optional<Text> textoUsuario;
+    optional<Text> textoPassword;
+    optional<Text> textoConfirmPassword;
+    optional<Text> textoContenidoUsuario;
+    optional<Text> textoContenidoPassword;
+    optional<Text> textoContenidoConfirmPassword;
+    optional<Text> etiquetaAceptar;
+    optional<Text> etiquetaVolver;
 
-    std::string stringUsuario;
-    std::string stringPassword;
-    std::string stringConfirmPassword;
+    string stringUsuario;
+    string stringPassword;
+    string stringConfirmPassword;
     int campoSeleccionado=0;
 
     bool cargarRecursos();
-    void inicializarComponentes(sf::RenderWindow& window, const std::string& tituloPantalla);
+    void inicializarComponentes(RenderWindow& window, const string& tituloPantalla);
 
 
-    bool guardarUsuarioNuevo(const std::string& user, const std::string& pass);
-    bool verificarCredenciales(const std::string& user, const std::string& pass);
+    bool guardarUsuarioNuevo(const string& user, const string& pass);
+    bool verificarCredenciales(const string& user, const string& pass);
 
 public:
     registroUsuario();
 
-    std::string getUsuarioActual() const { return stringUsuario; }
-    bool mostrarLogin(sf::RenderWindow& window);
-    bool mostrarRegistro(sf::RenderWindow& window);
+    string getUsuarioActual() const { return stringUsuario; }
+    bool mostrarLogin(RenderWindow& window);
+    bool mostrarRegistro(RenderWindow& window);
 
 };
 

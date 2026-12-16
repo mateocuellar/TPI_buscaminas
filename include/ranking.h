@@ -2,9 +2,10 @@
 #define RANKING_H
 
 #include <SFML/Graphics.hpp>
-#include <vector>
 #include <string>
 
+using namespace std;
+using namespace sf;
 
 struct RegistroRankingBinario {
     int idPuntaje;
@@ -13,34 +14,36 @@ struct RegistroRankingBinario {
     int puntaje;
     int tiempoSegundos;
     int nivel;
-
 };
 
 class ranking {
 private:
-    sf::Font font;
-    sf::Text textoTitulo;
-    sf::Text textoCabecera;
-    std::vector<sf::Text> filasRanking;
+    Font font;
+    Text textoTitulo;
+    Text textoCabecera;
 
-    sf::RectangleShape btnVolver;
-    sf::Text etiquetaVolver;
+    optional<Text> filasRanking[23];
+    int cantFilasRanking = 0;
 
-    std::vector<RegistroRankingBinario> listaPuntajes;
-    std::vector<sf::RectangleShape> lineasContenedor;
+    RectangleShape btnVolver;
+    Text etiquetaVolver;
+
+    RegistroRankingBinario listaPuntajes[5];
+    int cantPuntajes = 0;
+
+    RectangleShape lineasContenedor[10];
+    int cantLineas = 0;
 
     bool cargarRecursos();
-    void inicializarComponentes(sf::RenderWindow& window);
+    void inicializarComponentes(RenderWindow& window);
     void leerYProcesarRanking();
 
 public:
     ranking();
-    void mostrar(sf::RenderWindow& window);
+    void mostrar(RenderWindow& window);
 
-
-
-
-    static bool registrarPuntaje(int idUser, const std::string& nombreUser, int puntos, int segundos, int lvl);
+    static bool registrarPuntaje(int idUser, const string& nombreUser, int puntos, int segundos, int lvl);
 };
 
 #endif
+

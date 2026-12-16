@@ -2,26 +2,18 @@
 #include "menuPrincipal.h"
 #include "Juego.h"
 #include <SFML/Graphics.hpp>
-#include <vector>
+#include <optional>
 
 using namespace std;
 using namespace sf;
 
-Character::Character(const vector<string>& datos, int vida, int armadura, int maxUsoHabilidad, const vector<string> rutaImagenes, const vector<Color>& colores) {
-    for (int i = 0; i < CANT_TEXTOS && i < (int)datos.size(); i++) {
-        vecTextos[i] = datos[i];
-    }
-    this->nombre = vecTextos[NOMBRE];
-    this->vidas = vida;
-    this->armadura = armadura;
-    this->maxUsoHabilidad = maxUsoHabilidad;
+Character::Character(int _tipo, int _vida, int _armadura, int _maxUsoHabilidad) {
 
-    for (int i = 0; i < CANT_COLORES && i < (int)colores.size(); i++) {
-        vecColores[i] = colores[i];
-    }
-    for (int i = 0; i < CANT_TEXTURAS; i++) {
-        this->rutaImagenes[i] = rutaImagenes[i];
-    }
+    tipo = _tipo;
+    vidas = _vida;
+    armadura = _armadura;
+    maxUsoHabilidad = _maxUsoHabilidad;
+    contadorHabilidad = 0;
 }
 
 bool Character::cargarTexturasPersonajes() {
@@ -30,7 +22,8 @@ bool Character::cargarTexturasPersonajes() {
     }
     return true;
 }
-TipoPersonaje Character::getTipo() const {
+
+Character::getTipo() const {
         return tipo;
 }
 
@@ -80,7 +73,7 @@ void Cartografa::procesarImpactoMina(int tipoMina) {
 Character::~Character() {
 }
 
-string Character::getTexto(TextoPersonaje tipo) const {
+string Character::getTexto(int tipo) const {
     return vecTextos[tipo];
 }
 
@@ -92,10 +85,10 @@ bool Character::usarHabilidad(){
     contadorHabilidad ++;
     return true;
 }
-Color Character::getColor(ColoresPersonaje color) const {
+Color Character::getColor(int color) const {
     return vecColores[color];
 }
-const Texture& Character::getTextura(TexturasPersonaje tipo) const {
+const Texture& Character::getTextura(int tipo) const {
     return vecTexturas[tipo];
 }
 
@@ -107,24 +100,26 @@ void Character::recibirDanio(){
     }
 }
 
-Desactivador::Desactivador() : Character(
-    {"Casper Null",
-     "BUSCAR Y DESACTIVAR",
-     "DESARMADOR",
-     "Filtra la informacion falsa de las Minas\n"
-     "de Radiacion y muestra el numero real. \n"
-     "Tiene un intento de bandera erronea por \n"
-     "nivel sin penalizacion. \n\n"
-     "Es fragil: 1 vida menos y una Mina de Fuego \n"
-     "lo elimina al instante.\n"},
-    1, 1, 2,
-    {"imagenes/personaje-casper-null.png",
-    "img/texturaPersonajes/casper_null_idle_sheet.png",
-    "img/texturaPersonajes/casper_null_danio_sheet.png",
-    "img/texturaPersonajes/casper_null_habilidad_sheet.png",
-    "img/texturaPersonajes/casper_null_hud.png"},
-    {Color(225, 85, 40), Color(220, 175, 60)}) {
-    tipo = TipoPersonaje::DESACTIVADOR;
+Desactivador::Desactivador() : Character(DESACTIVADOR, 1, 1, 2) {
+    vecTextos[NOMBRE] = "Casper Null";
+    vecTextos[HABILIDAD] = "BUSCAR Y DESACTIVAR";
+    vecTextos[PASIVA] = "DESARMADOR";
+    vecTextos[DESCRIPCION] = "Filtra la informacion falsa de las Minas\n"
+                             "de Radiacion y muestra el numero real. \n"
+                             "Tiene un intento de bandera erronea por \n"
+                             "nivel sin penalizacion. \n\n"
+                             "Es fragil: 1 vida menos y una Mina de Fuego \n"
+                             "lo elimina al instante.\n";
+    nombre = vecTextos[NOMBRE];
+
+    rutaImagenes[FOTO] = "imagenes/personaje-casper-null.png";
+    rutaImagenes[IDLE] = "img/texturaPersonajes/casper_null_idle_sheet.png";
+    rutaImagenes[ANIMDANIO] = "img/texturaPersonajes/casper_null_danio_sheet.png";
+    rutaImagenes[ANIMHABILIDAD] = "img/texturaPersonajes/casper_null_habilidad_sheet.png";
+    rutaImagenes[HUD] = "img/texturaPersonajes/casper_null_hud.png";
+
+    vecColores[colorHabilidad] = Color(225, 85, 40);
+    vecColores[colorPasiva] = Color(220, 175, 60);
 }
 
 void Desactivador::habilidad() {
@@ -135,25 +130,26 @@ void Desactivador::habilidad() {
 Desactivador::~Desactivador() {
 }
 
-Estabilizador::Estabilizador() :Character(
-    {"Dunbar Yunque",
-    "MITIGAR",
-    "ESCUDO TERMICO",
-    "El escudo absorbe por completo el impacto \n"
-    "de minas comunes y de fuego, \n"
-    "y es inmune al hielo. \n"
-    "Pero el tiempo limite se reduce 25% \n"
-    "y cada bandera mal puesta le baja el \n"
-    "puntaje del ranking."},
-    2, 2, 1,
-    {"imagenes/personaje-dunbar-yunque.png",
-    "img/texturaPersonajes/dunbar_yunque_idle_sheet.png",
-    "img/texturaPersonajes/dunbar_yunque_danio_sheet.png",
-    "img/texturaPersonajes/dunbar_yunque_habilidad_sheet.png",
-    "img/texturaPersonajes/dunbar_yunque_hud.png"},
+Estabilizador::Estabilizador() : Character(ESTABILIZADOR, 2, 2, 1) {
+    vecTextos[NOMBRE] = "Dunbar Yunque";
+    vecTextos[HABILIDAD] = "MITIGAR";
+    vecTextos[PASIVA] = "ESCUDO TERMICO";
+    vecTextos[DESCRIPCION] = "El escudo absorbe por completo el impacto \n"
+                             "de minas comunes y de fuego, \n"
+                             "y es inmune al hielo. \n"
+                             "Pero el tiempo limite se reduce 25% \n"
+                             "y cada bandera mal puesta le baja el \n"
+                             "puntaje del ranking.";
+    nombre = vecTextos[NOMBRE];
 
-    {Color(215, 130, 45), Color(110, 195, 235)}) {
-    tipo = TipoPersonaje::ESTABILIZADOR;
+    rutaImagenes[FOTO] = "imagenes/personaje-dunbar-yunque.png";
+    rutaImagenes[IDLE] = "img/texturaPersonajes/dunbar_yunque_idle_sheet.png";
+    rutaImagenes[ANIMDANIO] = "img/texturaPersonajes/dunbar_yunque_danio_sheet.png";
+    rutaImagenes[ANIMHABILIDAD] = "img/texturaPersonajes/dunbar_yunque_habilidad_sheet.png";
+    rutaImagenes[HUD] = "img/texturaPersonajes/dunbar_yunque_hud.png";
+
+    vecColores[colorHabilidad] = Color(215, 130, 45);
+    vecColores[colorPasiva] = Color(110, 195, 235);
 }
 
 void Estabilizador::habilidad() {
@@ -163,24 +159,26 @@ void Estabilizador::habilidad() {
 
 Estabilizador::~Estabilizador() {}
 
-Cartografa::Cartografa() : Character(
-    {"Tess Knot",
-     "DESTREZA ANALITICA",
-     "ESCANEO",
-     "Su escaneo avisa si una ruta puede causar \n"
-     "reaccion en cadena. \n"
-     "No tiene defensas: una mina comun \n"
-     "le resta 2 vidas, \n"
-     "no es inmune a ningun estado, \n"
-     "y el escaneo tiene 5 turnos de recarga."},
-    2, 0, 3,
-    {"imagenes/personaje-tess-knot.png",
-    "img/texturaPersonajes/tess_knot_idle_sheet.png",
-    "img/texturaPersonajes/tess_knot_danio_sheet.png",
-    "img/texturaPersonajes/tess_knot_habilidad_sheet.png",
-    "img/texturaPersonajes/tess_knot_hud.png"},
-    {Color(50, 185, 175), Color(80, 200, 110)}) {
-    tipo = TipoPersonaje::CARTOGRAFA;
+Cartografa::Cartografa() : Character(CARTOGRAFA, 2, 0, 3) {
+    vecTextos[NOMBRE] = "Tess Knot";
+    vecTextos[HABILIDAD] = "DESTREZA ANALITICA";
+    vecTextos[PASIVA] = "ESCANEO";
+    vecTextos[DESCRIPCION] = "Su escaneo avisa si una ruta puede causar \n"
+                             "reaccion en cadena. \n"
+                             "No tiene defensas: una mina comun \n"
+                             "le resta 2 vidas, \n"
+                             "no es inmune a ningun estado, \n"
+                             "y el escaneo tiene 5 turnos de recarga.";
+    nombre = vecTextos[NOMBRE];
+
+    rutaImagenes[FOTO] = "imagenes/personaje-tess-knot.png";
+    rutaImagenes[IDLE] = "img/texturaPersonajes/tess_knot_idle_sheet.png";
+    rutaImagenes[ANIMDANIO] = "img/texturaPersonajes/tess_knot_danio_sheet.png";
+    rutaImagenes[ANIMHABILIDAD] = "img/texturaPersonajes/tess_knot_habilidad_sheet.png";
+    rutaImagenes[HUD] = "img/texturaPersonajes/tess_knot_hud.png";
+
+    vecColores[colorHabilidad] = Color(50, 185, 175);
+    vecColores[colorPasiva] = Color(80, 200, 110);
 }
 
 void Cartografa::habilidad() {
@@ -191,8 +189,8 @@ Cartografa::~Cartografa() {
     maxUsoHabilidad = 1;
 }
 
-void borrarPersonajes(vector<Character*>& personajes) {
-    for (size_t i = 0; i < personajes.size(); i++) {
+void borrarPersonajes(Character* personajes[], int cantidad) {
+    for (int i=0; i < cantidad; i++) {
         delete personajes[i];
     }
 }
@@ -218,16 +216,17 @@ Character* seleccionPersonaje(RenderWindow& window) {
         tamVentana.y / (float)tamFondo.y
     ));
     fondo.setPosition(Vector2f(0,0));
-    vector<Character*> personajes = {
+    const int CANT_PERSONAJES = 3;
+    Character* personajes[CANT_PERSONAJES] = {
         new Desactivador(),
         new Estabilizador(),
         new Cartografa()
     };
 
-    for (size_t i = 0; i < personajes.size(); i++) {
+    for (int i=0; i < CANT_PERSONAJES; i++) {
         if (!personajes[i]->cargarTexturasPersonajes()) {
             cout << "Error cargando recursos de " << personajes[i]->getTexto(NOMBRE) << endl;
-            borrarPersonajes(personajes);
+            borrarPersonajes(personajes, CANT_PERSONAJES);
             return nullptr;
         }
     }
@@ -246,34 +245,30 @@ Character* seleccionPersonaje(RenderWindow& window) {
     float altoTotal = (altoBoton * 3.f) + ((espaciado - altoBoton) * 2.f);
     float primeraY = (tamVentana.y - altoTotal) / 2.f;
 
-    vector<RectangleShape> botones;
-    vector<Text> nombres, descripciones;
-    vector<Sprite> sprites;
+    RectangleShape botones[CANT_PERSONAJES];
+    optional<Text> nombres[CANT_PERSONAJES];
+    optional<Text> descripciones[CANT_PERSONAJES];
+    optional<Sprite> sprites[CANT_PERSONAJES];
 
-    for (size_t i = 0; i < personajes.size(); i++) {
+    for (int i = 0; i < CANT_PERSONAJES; i++) {
         float y = primeraY + i * espaciado;
         float xBoton = (tamVentana.x - anchoBoton) / 2.f;
 
-        RectangleShape boton(Vector2f(anchoBoton, altoBoton));
-        boton.setPosition(Vector2f(xBoton, y));
-        boton.setFillColor(colorNormal);
-        botones.push_back(boton);
+        botones[i].setSize(Vector2f(anchoBoton, altoBoton));
+        botones[i].setPosition(Vector2f(xBoton, y));
+        botones[i].setFillColor(colorNormal);
 
-        Text nombre(font, personajes[i]->getTexto(NOMBRE), 34);
-        nombre.setPosition(Vector2f(xBoton + anchoImg + (margen * 2.f), y + margen));
-        nombres.push_back(nombre);
+        nombres[i].emplace(font, personajes[i]->getTexto(NOMBRE), 34);
+        nombres[i]->setPosition(Vector2f(xBoton + anchoImg + (margen * 2.f), y + margen));
 
-        Text desc(fontText, personajes[i]->getTexto(DESCRIPCION), 22);
-        desc.setPosition(Vector2f(xBoton + anchoImg + (margen * 2.f), y + margen + 38.f));
-        descripciones.push_back(desc);
+        descripciones[i].emplace(fontText, personajes[i]->getTexto(DESCRIPCION), 22);
+        descripciones[i]->setPosition(Vector2f(xBoton + anchoImg + (margen * 2.f), y + margen + 38.f));
 
-        Sprite sprite(personajes[i]->getTextura(FOTO));
+        sprites[i].emplace(personajes[i]->getTextura(FOTO));
         Vector2u tam = personajes[i]->getTextura(FOTO).getSize();
-        sprite.setScale(Vector2f(anchoImg / tam.x, altoImg / tam.y));
-        sprite.setPosition(Vector2f(xBoton + margen, y + margen));
-        sprites.push_back(sprite);
+        sprites[i]->setScale(Vector2f(anchoImg / tam.x, altoImg / tam.y));
+        sprites[i]->setPosition(Vector2f(xBoton + margen, y + margen));
     }
-
 
     while (window.isOpen()) {
         while (const optional event = window.pollEvent()) {
@@ -282,22 +277,22 @@ Character* seleccionPersonaje(RenderWindow& window) {
 
             if (const auto* keyPressed = event->getIf<Event::KeyPressed>()) {
                 if (keyPressed->code == Keyboard::Key::Escape) {
-                    borrarPersonajes(personajes);
+                    borrarPersonajes(personajes, CANT_PERSONAJES);
                     return nullptr;
                 }
             }
 
             if (const auto* mouseButton = event->getIf<Event::MouseButtonPressed>()) {
                 if (mouseButton->button == Mouse::Button::Right) {
-                    borrarPersonajes(personajes);
+                    borrarPersonajes(personajes, CANT_PERSONAJES);
                     return nullptr;
                 }
                 if (mouseButton->button == Mouse::Button::Left) {
                     Vector2f mousePos = window.mapPixelToCoords(mouseButton->position);
-                    for (size_t i = 0; i < botones.size(); i++) {
+                    for (int i=0; i < CANT_PERSONAJES; i++) {
                         if (botones[i].getGlobalBounds().contains(mousePos)) {
-                            for (Character* p : personajes)
-                                if (p != personajes[i]) delete p;
+                            for (int j=0; j < CANT_PERSONAJES; j++)
+                                if (j != i) delete personajes[j];
                             cout << "se selecciono a " << personajes[i]->getTexto(NOMBRE) << endl;
                             return personajes[i];
                         }
@@ -307,7 +302,7 @@ Character* seleccionPersonaje(RenderWindow& window) {
         }
 
         Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
-        for (size_t i = 0; i < botones.size(); i++) {
+        for (int i=0; i < CANT_PERSONAJES; i++) {
             if (botones[i].getGlobalBounds().contains(mousePos)) {
                 botones[i].setFillColor(colorHover);
                 botones[i].setOutlineColor(colorBorde);
@@ -323,18 +318,18 @@ Character* seleccionPersonaje(RenderWindow& window) {
         window.draw(fondo);
         window.draw(capaOscura);
 
-        for (size_t i = 0; i < botones.size(); i++) {
+        for (int i=0; i < CANT_PERSONAJES; i++) {
 
             window.draw(botones[i]);
-            window.draw(sprites[i]);
-            dibujarConSombra(window, nombres[i], 2.f);
-            dibujarConSombra(window, descripciones[i], 2.f);
+            window.draw(*sprites[i]);
+            dibujarConSombra(window, *nombres[i], 2.f);
+            dibujarConSombra(window, *descripciones[i], 2.f);
 
         }
         window.display();
     }
 
-    borrarPersonajes(personajes);
+    borrarPersonajes(personajes, CANT_PERSONAJES);
     return nullptr;
 }
 

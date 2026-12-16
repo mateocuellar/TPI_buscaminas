@@ -22,8 +22,6 @@ struct Particula {
     }
 };
 
-
-
 class menuPrincipal {
 private:
     Font font;
@@ -50,12 +48,14 @@ private:
 
     Texture texturaFondo;
     optional<Sprite> fondo;
+    Texture texturaBrillo;
     optional<Sprite> brillo;
 
     Texture texturaHoja;
     Texture texturaPolvo;
-    Texture texturaBrillo;
-    vector<Particula> particulas;
+
+    static const int CANT_PARTICULAS = 25;
+    optional <Particula> particulas[CANT_PARTICULAS];
 
     string usuarioActual = "Invitado";
     bool sesionIniciada = false;

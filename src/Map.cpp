@@ -1,30 +1,59 @@
 #include "Map.h"
+#include <SFML/Graphics.hpp>
 
 using namespace std;
+using namespace sf;
 
 Map::Map(int cols, int fils) : filas(fils), columnas(cols) {
-    tablero.assign(columnas, vector<Casilla>(filas));
-}
-
-void Map::generarProcedural(int colSegura, int filaSegura, int cantBombas, mt19937& gen) {
-    tablero.assign(columnas, vector<Casilla>(filas));
-
-    vector<pair<int, int>> candidatos;
     for (int c = 0; c < columnas; c++) {
         for (int f = 0; f < filas; f++) {
-            if (abs(c - colSegura) <= 1 && abs(f - filaSegura) <= 1) continue;
-            candidatos.push_back({c, f});
+            tablero[c][f] = Casilla();
+        }
+    }
+}
+
+void Map::generarProcedural(int colSegura, int filaSegura, int cantBombas) {
+
+    for (int c = 0; c < columnas; c++) {
+        for (int f = 0; f < filas; f++) {
+            tablero[c][f] = Casilla();
         }
     }
 
-    shuffle(candidatos.begin(), candidatos.end(), gen);
-    int totalColocar = min(cantBombas, static_cast<int>(candidatos.size()));
+    int candCol[231];
+    int candFila[231];
+    int totalCandidatos = 0;
 
-    uniform_int_distribution<int> distTipo(1, 100);
+    for (int c = 0; c < columnas; c++) {
+        for (int f = 0; f < filas; f++) {
+            if (abs(c - colSegura) <= 1 && abs(f - filaSegura) <= 1) continue;
+            candCol[totalCandidatos] = c;
+            candFila[totalCandidatos] = f;
+            totalCandidatos++;
+        }
+    }
+
+    for (int i = 0; i < totalCandidatos; i++) {
+        int j = rand() % totalCandidatos;
+
+        int auxC = candCol[i];
+        candCol[i] = candCol[j];
+        candCol[j] = auxC;
+
+        int auxF = candFila[i];
+        candFila[i] = candFila[j];
+        candFila[j] = auxF;
+    }
+
+    int totalColocar = cantBombas;
+    if (totalColocar > totalCandidatos) {
+        totalColocar = totalCandidatos;
+    }
+
     for (int i = 0; i < totalColocar; i++) {
-        int c = candidatos[i].first;
-        int f = candidatos[i].second;
-        int roll = distTipo(gen);
+        int c = candCol[i];
+        int f = candFila[i];
+        int roll = (rand() % 100) + 1;
 
         if (roll <= 40) tablero[c][f].tipoMina = COMUN;
         else if (roll <= 60) tablero[c][f].tipoMina = FUEGO;
@@ -32,15 +61,16 @@ void Map::generarProcedural(int colSegura, int filaSegura, int cantBombas, mt199
         else tablero[c][f].tipoMina = RADIACION;
     }
 
-    for (int i = totalColocar; i < totalColocar + 5 && i < static_cast<int>(candidatos.size()); i++) {
-        int c = candidatos[i].first;
-        int f = candidatos[i].second;
+    for (int i = totalColocar; i < totalColocar + 5 && i < totalCandidatos; i++) {
+        int c = candCol[i];
+        int f = candFila[i];
         tablero[c][f].tienePowerUp = true;
     }
 
     calcularProximidad();
-    aplicarRadiacion(gen);
+    aplicarRadiacion();
 }
+
 
 void Map::calcularProximidad() {
     for (int c = 0; c < columnas; c++) {
@@ -62,9 +92,7 @@ void Map::calcularProximidad() {
     }
 }
 
-void Map::aplicarRadiacion(mt19937& gen) {
-    uniform_int_distribution<int> distAlterar(0, 1);
-
+void Map::aplicarRadiacion() {
     for (int c = 0; c < columnas; c++) {
         for (int f = 0; f < filas; f++) {
             if (tablero[c][f].tipoMina != RADIACION) continue;
@@ -76,7 +104,7 @@ void Map::aplicarRadiacion(mt19937& gen) {
                     if (nc < 0 || nc >= columnas || nf < 0 || nf >= filas) continue;
                     if (tablero[nc][nf].tipoMina != NINGUNA || tablero[nc][nf].minasAlrededor == 0) continue;
 
-                    int delta = (distAlterar(gen) == 0) ? -1 : 1;
+                    int delta = (rand() % 2 == 0) ? -1 : 1;
                     int falso = tablero[nc][nf].minasAlrededor + delta;
                     if (falso < 1) falso = 2;
                     if (falso > 8) falso = 7;
@@ -86,6 +114,7 @@ void Map::aplicarRadiacion(mt19937& gen) {
         }
     }
 }
+
 
 void Map::destaparRecursivo(int f, int c, int& puntos, float& tiempoAcum, bool& recogioPowerUp) {
     if (c < 0 || c >= columnas || f < 0 || f >= filas) return;
@@ -108,15 +137,20 @@ void Map::actualizarFuego(float dt) {
     for (int c = 0; c < columnas; c++) {
         for (int f = 0; f < filas; f++) {
             if (tablero[c][f].tiempoEncierro > 0.f) {
-                tablero[c][f].tiempoEncierro = max(0.f, tablero[c][f].tiempoEncierro - dt);
+                tablero[c][f].tiempoEncierro -= dt;
+                if (tablero[c][f].tiempoEncierro < 0.f) {
+                    tablero[c][f].tiempoEncierro = 0.f;
+                }
             }
             if (tablero[c][f].tiempoFuego > 0.f) {
-                tablero[c][f].tiempoFuego = max(0.f, tablero[c][f].tiempoFuego - dt);
+                tablero[c][f].tiempoFuego -= dt;
+                if (tablero[c][f].tiempoFuego < 0.f) {
+                    tablero[c][f].tiempoFuego = 0.f;
+                }
             }
         }
     }
 }
-
 
 bool Map::todasSegurasReveladas() const {
     for (int c = 0; c < columnas; c++) {
@@ -138,5 +172,10 @@ int Map::contarBombasRestantes(int totalBombas) const {
             }
         }
     }
-    return max(0, restantes);
+    if (restantes < 0) {
+        restantes = 0;
+    }
+    return restantes;
 }
+
+

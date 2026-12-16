@@ -10,7 +10,7 @@ using namespace sf;
 registroUsuario::registroUsuario() {
     stringUsuario = "";
     stringPassword = "";
-    campoSeleccionado = true;
+    campoSeleccionado = 0;
 }
 
 bool registroUsuario::cargarRecursos() {
@@ -285,7 +285,7 @@ bool registroUsuario::mostrarRegistro(RenderWindow& window) {
     return false;
 }
 
-bool registroUsuario::guardarUsuarioNuevo(const std::string& user, const std::string& pass) {
+bool registroUsuario::guardarUsuarioNuevo(const string& user, const string& pass) {
     if (user.empty() || pass.empty() || user.size() >= 20 || pass.size() >= 20) return false;
 
     FILE* p = fopen("Usuarios.dat", "rb");
@@ -314,7 +314,7 @@ bool registroUsuario::guardarUsuarioNuevo(const std::string& user, const std::st
 }
 
 
-bool registroUsuario::verificarCredenciales(const std::string& user, const std::string& pass) {
+bool registroUsuario::verificarCredenciales(const string& user, const string& pass) {
     FILE* p = fopen("Usuarios.dat", "rb");
     if (p == nullptr) return false;
 

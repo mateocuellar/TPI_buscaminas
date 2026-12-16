@@ -6,9 +6,6 @@ using namespace sf;
 
 Juego::Juego() : mapa(21, 11) {
 
-    random_device rd;
-    gen.seed(rd());
-
     puntajeActual = 0;
     nivelActual = 1;
     personaje = nullptr;
@@ -145,13 +142,12 @@ bool Juego::inicializarTablero(RenderWindow& window) {
         }
     }
 
-    uniform_int_distribution<int> distBomb(22, 32);
-    cantBombas = distBomb(gen);
+    cantBombas = 22 + (rand() % 11);
     textoCantidadBombas->setString("CANTIDAD DE BOMBAS: " + to_string(cantBombas));
     textoNumero.emplace(fontNum, "", 36);
 
     tiempoLimite = 300.f;
-    if (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR) {
+    if (personaje->getTipo() == ESTABILIZADOR) {
         tiempoLimite *= 0.75f;
     }
 
@@ -263,7 +259,7 @@ void Juego::destapar(int col, int fila) {
             }
         }
         else if (cas.tipoMina == HIELO) {
-            if (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR) {
+            if (personaje->getTipo() == ESTABILIZADOR) {
                 tiempoCongelado = 10.f;
             }
         }
@@ -303,7 +299,7 @@ void Juego::destapar(int col, int fila) {
 
 void Juego::ejecutarHabilidadTactica() {
     switch (personaje->getTipo()){
-    case TipoPersonaje::DESACTIVADOR:{
+    case DESACTIVADOR:{
         bool desactivoUna = false;
         for (int dc = -2; dc <= 2; dc++) {
             for (int df = -2; df <= 2; df++) {
@@ -319,7 +315,7 @@ void Juego::ejecutarHabilidadTactica() {
         }
         break;
     }
-    case TipoPersonaje::ESTABILIZADOR:{
+    case ESTABILIZADOR:{
         for (int dc = -2; dc <= 2; dc++) {
             for (int df = -2; df <= 2; df++) {
                 int c = cursorCol + dc, f = cursorFila + df;
@@ -331,7 +327,7 @@ void Juego::ejecutarHabilidadTactica() {
         }
         break;
     }
-    case TipoPersonaje::CARTOGRAFA:{
+    case CARTOGRAFA:{
         for (int dc = -1; dc <= 1; dc++) {
             for (int df = -1; df <= 1; df++) {
                 int c = cursorCol + dc, f = cursorFila + df;
@@ -362,9 +358,9 @@ void Juego::iniciarPartida(RenderWindow& window, const string& usuario) {
 }
 
 void Juego::gameLoop(RenderWindow& window) {
-    bool esDesactivador = (personaje->getTipo() == TipoPersonaje::DESACTIVADOR);
-    bool esEstabilizador = (personaje->getTipo() == TipoPersonaje::ESTABILIZADOR);
-    bool esCartografa = (personaje->getTipo() == TipoPersonaje::CARTOGRAFA);
+    bool esDesactivador = (personaje->getTipo() == DESACTIVADOR);
+    bool esEstabilizador = (personaje->getTipo() == ESTABILIZADOR);
+    bool esCartografa = (personaje->getTipo() == CARTOGRAFA);
     while (window.isOpen()) {
         while (const optional event = window.pollEvent()) {
             if (event->is<Event::Closed>())
@@ -471,7 +467,7 @@ void Juego::gameLoop(RenderWindow& window) {
                             window.setMouseCursorVisible(false);
                             reloj.restart();
                             relojDelta.restart();
-                            mapa.generarProcedural(cursorCol, cursorFila, cantBombas, gen);
+                            mapa.generarProcedural(cursorCol, cursorFila, cantBombas);
                             sincronizarSpritesBombas();
                             destapar(cursorCol, cursorFila);
                             break;

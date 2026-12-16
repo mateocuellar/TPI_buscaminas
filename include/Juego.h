@@ -3,7 +3,6 @@
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
-#include <random>
 #include <string>
 #include <vector>
 #include <optional>
@@ -28,7 +27,6 @@ private:
     Map mapa;
     Character* personaje;
 
-    mt19937 gen;
     Clock relojAnim;
     Clock relojDanio;
     Clock relojDelta;

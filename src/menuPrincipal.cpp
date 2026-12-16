@@ -2,7 +2,6 @@
 #include <ranking.h>
 #include <creditos.h>
 #include <cstdlib>
-#include <ctime>
 
 using namespace std;
 using namespace sf;
@@ -45,24 +44,24 @@ bool menuPrincipal::cargarRecursos() {
     }
     return true;
 }
+
 float aleatorio(float minimo, float maximo) {
     return minimo + (rand() / (float)RAND_MAX) * (maximo - minimo);
 }
+
 void menuPrincipal::crearParticulas(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
 
-    particulas.clear();
+    for (int i = 0; i < CANT_PARTICULAS; i++) {
+        particulas[i].emplace(i % 2 == 0 ? texturaHoja : texturaPolvo);
 
-    for (int i = 0; i < 25; i++) {
-        Particula p(i % 2 == 0 ? texturaHoja : texturaPolvo);
         Vector2u tamTextura = texturaHoja.getSize();
-        p.sprite.setOrigin(Vector2f(tamTextura.x / 2.f, tamTextura.y / 2.f));
+        particulas[i]->sprite.setOrigin(Vector2f(tamTextura.x / 2.f, tamTextura.y / 2.f));
         float escala = aleatorio(0.15f, 0.35f);
-        p.sprite.setScale(Vector2f(escala * 3, escala * 3));
-        p.sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), aleatorio(0.f, (float)tamVentana.y)));
-        p.velocidad = Vector2f(aleatorio(20.f, 80.f), aleatorio(10.f, 40.f));
-        p.velRotacion = aleatorio(-90.f, 90.f);
-        particulas.push_back(p);
+        particulas[i]->sprite.setScale(Vector2f(escala * 3, escala * 3));
+        particulas[i]->sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), aleatorio(0.f, (float)tamVentana.y)));
+        particulas[i]->velocidad = Vector2f(aleatorio(20.f, 80.f), aleatorio(10.f, 40.f));
+        particulas[i]->velRotacion = aleatorio(-90.f, 90.f);
     }
 
     brillo.emplace(texturaBrillo);
@@ -72,22 +71,25 @@ void menuPrincipal::crearParticulas(RenderWindow& window) {
     brillo->setScale(Vector2f(0.7f, 0.7f));
 }
 
+
 void menuPrincipal::actualizarParticulas(float dt, RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
 
-    for (size_t i = 0; i < particulas.size(); i++) {
-        particulas[i].sprite.move(particulas[i].velocidad * dt);
-        particulas[i].sprite.rotate(degrees(particulas[i].velRotacion * dt));
-        Vector2f pos = particulas[i].sprite.getPosition();
+    for (int i = 0; i < CANT_PARTICULAS; i++) {
+        particulas[i]->sprite.move(particulas[i]->velocidad * dt);
+        particulas[i]->sprite.rotate(degrees(particulas[i]->velRotacion * dt));
+        Vector2f pos = particulas[i]->sprite.getPosition();
         if (pos.x > tamVentana.x + 50.f) {
-            particulas[i].sprite.setPosition(Vector2f(-50.f, pos.y));
+            particulas[i]->sprite.setPosition(Vector2f(-50.f, pos.y));
         }
         if (pos.y > tamVentana.y + 50.f) {
-            particulas[i].sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), -50.f));
+            particulas[i]->sprite.setPosition(Vector2f(aleatorio(0.f, (float)tamVentana.x), -50.f));
         }
     }
     brillo->rotate(degrees(10.f * dt));
 }
+
+
 void menuPrincipal::actualizarBienvenida(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
     usuarioActual[0] = toupper(usuarioActual[0]);
@@ -95,6 +97,7 @@ void menuPrincipal::actualizarBienvenida(RenderWindow& window) {
     FloatRect gbBienvenida = bienvenida->getGlobalBounds();
     bienvenida->setPosition(Vector2f((tamVentana.x - gbBienvenida.size.x) / 2.f, titulo->getPosition().y + 180.f));
 }
+
 void menuPrincipal::inicializarComponentes(RenderWindow& window) {
     Vector2u tamVentana = Vector2u(window.getView().getSize());
     Color colorBtn(255, 107, 53);
@@ -140,7 +143,7 @@ void menuPrincipal::inicializarComponentes(RenderWindow& window) {
     btnCreditos->setPosition(Vector2f((tamVentana.x - anchoBoton) / 2.f, inicioY + (espaciado * 3)));
     btnCreditos->setFillColor(colorBtn);
 
-    btnSalir.emplace(Vector2f(anchoBoton/2-30, altoBoton*0.8));
+    btnSalir.emplace(Vector2f((anchoBoton/2)-30, altoBoton*0.8));
     btnSalir->setPosition(Vector2f(0, 0));
     btnSalir->setFillColor(Color(200,0,0, 100));
 
@@ -208,20 +211,17 @@ void menuPrincipal::ejecutar(RenderWindow& window) {
     Color colorHover(210, 75, 30);
     Color colorBorde(255, 180, 100);
 
-    vector<RectangleShape*> botones;
-
-    botones.push_back(&*btnLogin);
-    botones.push_back(&*btnRegister);
-    botones.push_back(&*btnRanking);
-    botones.push_back(&*btnCreditos);
-    botones.push_back(&*btnCerrarSesion);
-    botones.push_back(&*btnIniciarPartida);
+    RectangleShape* botones[6] = {
+        &*btnLogin, &*btnRegister, &*btnRanking,
+        &*btnCreditos, &*btnCerrarSesion, &*btnIniciarPartida
+    };
 
     while (window.isOpen()) {
         float dt = relojParticulas.restart().asSeconds();
         actualizarParticulas(dt, window);
 
         while (const optional event = window.pollEvent()) {
+
             if (event->is<Event::Closed>())
                 window.close();
 
@@ -284,7 +284,7 @@ void menuPrincipal::ejecutar(RenderWindow& window) {
         }
         Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 
-        for (size_t i = 0; i < botones.size(); i++) {
+        for (int i=0; i < 6; i++) {
             if (botones[i]->getGlobalBounds().contains(mousePos)) {
                 botones[i]->setFillColor(colorHover);
                 botones[i]->setOutlineColor(colorBorde);
@@ -298,8 +298,8 @@ void menuPrincipal::ejecutar(RenderWindow& window) {
         window.clear(Color(24, 33, 43));
         window.draw(*fondo);
 
-        for (size_t i = 0; i < particulas.size(); i++) {
-            window.draw(particulas[i].sprite);
+        for (int i = 0; i < CANT_PARTICULAS; i++) {
+            window.draw(particulas[i]->sprite);
         }
 
         window.draw(*brillo, BlendAdd);
@@ -326,7 +326,6 @@ void menuPrincipal::ejecutar(RenderWindow& window) {
         dibujarConSombra(window, *textoCreditos, 3.f);
 
         window.draw(*btnSalir);
-
         window.draw(*textoSalir);
 
         window.display();

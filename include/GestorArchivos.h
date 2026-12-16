@@ -5,12 +5,14 @@
 #include "registroUsuario.h"
 #include "ranking.h"
 
+using namespace std;
+
 class GestorArchivos {
 
     public:
 
-        static bool guardarUsuario(const std::string& user, const std::string& pass);
-        static void actualizarRanking(int idUser, const std::string& nombreUser, int puntos, int segundos, int lvl);
+        static bool guardarUsuario(const string& user, const string& pass);
+        static void actualizarRanking(int idUser, const string& nombreUser, int puntos, int segundos, int lvl);
 };
 
 #endif
