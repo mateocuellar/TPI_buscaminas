@@ -30,7 +30,7 @@ void creditos::inicializarComponentes(RenderWindow& window) {
                           "Rodrigo Alejandro Aranda\n"
                           "Mateo Cuellar\n\n"
                           "Materia:\n"
-                          "Programación II\n\n"
+                          "Programaciï¿½n II\n\n"
                           "Profesores:\n"
                           "Brian Esteban Lara Campos\n"
                           "Daniel Kloster\n"

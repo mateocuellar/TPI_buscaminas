@@ -10,7 +10,6 @@ enum TipoMina { NINGUNA, COMUN, FUEGO, HIELO, RADIACION };
 
 class Casilla {
 public:
-
     int tipoMina;
     int minasAlrededor;
     bool revelada;
@@ -25,8 +24,6 @@ public:
     Casilla() : tipoMina(NINGUNA),  minasAlrededor(0), tiempoEncierro(0.f), tiempoFuego(0.f), revelada(false),
                 tieneBandera(false), valorMostrado(0),
                 tienePowerUp(false), powerUpRecogido(false) {}
-
-    ///Agregar metodos privados de esta clase
 };
 
 class Map {
@@ -45,8 +42,6 @@ public:
     void actualizarFuego(float dt);
     bool todasSegurasReveladas() const;
     int contarBombasRestantes(int totalBombas) const;
-
-    ///Agregar metodos privados de esta clase
 };
 
 #endif

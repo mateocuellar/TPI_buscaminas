@@ -1,11 +1,11 @@
 #include "Juego.h"
 #include "menuPrincipal.h"
+#include <cstdlib>
 
 using namespace std;
 using namespace sf;
 
 Juego::Juego() : mapa(21, 11) {
-
     puntajeActual = 0;
     nivelActual = 1;
     personaje = nullptr;
@@ -119,7 +119,7 @@ bool Juego::inicializarTablero(RenderWindow& window) {
     botonVolver.setOrigin({120.f, 27.5f});
     botonVolver.setPosition({tamVentana.x / 2.f, tamVentana.y / 2.f + 130.f});
 
-    textoVolver.emplace(font, "Volver al menú", 32);
+    textoVolver.emplace(font, "Volver al menï¿½", 32);
     textoVolver->setFillColor(Color::White);
     FloatRect lbVolver = textoVolver->getLocalBounds();
     textoVolver->setOrigin({lbVolver.position.x + lbVolver.size.x / 2.f, lbVolver.position.y + lbVolver.size.y / 2.f});

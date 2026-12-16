@@ -21,6 +21,7 @@
 					<Add library="sfml-window-d" />
 					<Add library="sfml-system-d" />
 					<Add directory="D:/SSD/Users/rodri/Escritorio/Programacion II NEW/trabajo-programacion-buscaminas/SFML/lib" />
+					<Add directory="../../../../../../../msys64/mingw64/lib" />
 				</Linker>
 			</Target>
 			<Target title="Release">
@@ -46,6 +47,9 @@
 			<Add directory="D:/SSD/Users/rodri/Escritorio/Programacion II NEW/TPI_buscaminas/SFML/include" />
 		</Compiler>
 		<Linker>
+			<Add library="sfml-graphics" />
+			<Add library="sfml-window" />
+			<Add library="sfml-system" />
 			<Add directory="D:/SSD/Users/rodri/Escritorio/Programacion II NEW/TPI_buscaminas/SFML/lib" />
 		</Linker>
 		<Unit filename="include/GestorArchivos.h" />
